@@ -8,7 +8,7 @@
   const root = document.documentElement;
   const proto = CanvasRenderingContext2D.prototype;
 
-  // İlk enjeksiyonda gerçek prototip metotlarını sakla; betik yeniden yüklenirse çift sarmalama yapma
+  // Preserve original prototype methods on first injection; avoid double-wrapping if re-injected
   if (!window.__pawCanvasOrigMethods) {
     window.__pawCanvasOrigMethods = {
       fillRect: proto.fillRect,
@@ -137,6 +137,15 @@
       canvas.getAttribute('data-paw-canvas-native') !== 'true'
     ) {
       canvas.setAttribute('data-paw-canvas-native', 'true');
+    }
+  }
+
+  function resetCanvasState(canvas) {
+    if (!canvas) return;
+    canvas.__pawRegions = null;
+    canvas.__pawNativeThemed = false;
+    if (canvas.hasAttribute && canvas.hasAttribute('data-paw-canvas-native')) {
+      canvas.removeAttribute('data-paw-canvas-native');
     }
   }
 
@@ -274,40 +283,40 @@
       return null;
     }
 
-    // Seçili / vurgulanan mavi hücre
+    // Selected / highlighted blue cell
     if (b > r + 10 && min >= 180) {
       return { color: colorWithAlpha(pal.selectedBg, a), regionType: null };
     }
 
-    // Koşullu yeşil veri girişi / hold / spreading hücresi
+    // Conditional green data-entry / hold / spreading cell
     if (g > r + 6 && g >= b && min >= 180) {
       return { color: colorWithAlpha(pal.greenBg, a), regionType: 'writable' };
     }
 
-    // Koşullu sarı / kehribar hücresi (#fff3cd, #fcf8e3 vb.)
+    // Conditional yellow / amber cell (#fff3cd, #fcf8e3, etc.)
     if (r >= 220 && g >= 205 && g - b >= 15 && r - b >= 20 && Math.abs(r - g) <= 35) {
       return { color: colorWithAlpha(pal.yellowBg, a), regionType: 'writable' };
     }
 
-    // Koşullu kırmızı / pembe hücresi (#f8d7da, #f2dede vb.)
+    // Conditional red / pink cell (#f8d7da, #f2dede, etc.)
     if (r >= 220 && b >= 175 && r - g >= 18 && b >= g - 15) {
       return { color: colorWithAlpha(pal.redBg, a), regionType: 'readonly' };
     }
 
     if (spread <= 22) {
-      // Veri girişine açık (Writable) N-seviye hücre (#FFFFFF / #FEFEFE)
+      // Writable N-level cell (#FFFFFF / #FEFEFE)
       if (min >= 250) {
         return { color: colorWithAlpha(pal.writableBg, a), regionType: 'writable' };
       }
-      // Salt-okunur / kilitli / C-seviye gölgeli hücre (#EBEBEB..#F5F5F5 veya #DCDCDC)
+      // Read-only / locked / C-level shaded cell (#EBEBEB..#F5F5F5 or #DCDCDC)
       if ((min >= 233 && max <= 249) || (min >= 215 && max <= 222)) {
         return { color: colorWithAlpha(pal.readonlyBg, a), regionType: 'readonly' };
       }
-      // Satır / Sütun Başlıkları (#E0E0E0)
+      // Row / column headers (#E0E0E0)
       if (min >= 223 && max <= 232) {
         return { color: colorWithAlpha(pal.headerBg, a), regionType: 'header' };
       }
-      // Başlık kenarlıkları (#C6C6C6..#D6D6D6)
+      // Header borders (#C6C6C6..#D6D6D6)
       if (min >= 190 && max <= 214) {
         return { color: colorWithAlpha(pal.headerBorder, a), regionType: null };
       }
@@ -338,7 +347,11 @@
   }
 
   proto.clearRect = function clearRect(x, y, w, h) {
-    if (isActive() && isGridCanvas(this.canvas)) {
+    if (!isActive()) {
+      resetCanvasState(this.canvas);
+      return origClearRect.call(this, x, y, w, h);
+    }
+    if (isGridCanvas(this.canvas)) {
       const regions = this.canvas && this.canvas.__pawRegions;
       if (regions && this.canvas.width > 0 && this.canvas.height > 0) {
         const [tx1, ty1] = transformPoint(this, x, y);
@@ -356,9 +369,7 @@
 
   proto.fillRect = function fillRect(x, y, w, h) {
     if (!isActive()) {
-      if (this.canvas && this.canvas.hasAttribute && this.canvas.hasAttribute('data-paw-canvas-native')) {
-        this.canvas.removeAttribute('data-paw-canvas-native');
-      }
+      resetCanvasState(this.canvas);
       return origFillRect.call(this, x, y, w, h);
     }
 
@@ -549,7 +560,11 @@
   };
 
   proto.drawImage = function drawImage(image) {
-    if (!isActive() || !image) {
+    if (!isActive()) {
+      resetCanvasState(this.canvas);
+      return origDrawImage.apply(this, arguments);
+    }
+    if (!image) {
       return origDrawImage.apply(this, arguments);
     }
 

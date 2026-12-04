@@ -12,25 +12,36 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2L20.5 7V17L12 22L3.5 17V7L12 2Z" stroke="#4589ff" stroke-width="1.8" fill="#131a26"/>
+            <path d="M12 2L20.5 7V17L12 22L3.5 17V7L12 2Z" stroke="#4589ff" stroke-width="1.8" fill="#161616"/>
             <path d="M14.5 7.5A5 5 0 0 0 9.5 15.8A5.2 5.2 0 0 1 14.5 7.5Z" fill="#e8e8e8"/>
             <circle cx="15.2" cy="11.5" r="2.6" fill="#4589ff" opacity="0.85"/>
           </svg>
         </div>
         <div>
           <h1 class="brand-title">PAW Dark Mode</h1>
-          <p class="brand-subtitle">IBM Planning Analytics Workspace</p>
+          <p class="brand-subtitle">IBM Carbon G100 Theme</p>
         </div>
       </div>
 
       <div class="header-actions">
         <span id="statusBadge" class="status-badge active">Active</span>
-        <label class="switch" title="Toggle Dark Mode">
+        <label class="switch" title="Toggle Dark Mode (Alt+Shift+D)">
           <input type="checkbox" id="enabledToggle" checked>
           <span class="slider"></span>
         </label>
       </div>
     </header>
+
+    <section class="site-card" id="siteCard" aria-label="Current tab status">
+      <div class="site-info">
+        <span id="siteDot" class="site-dot muted" aria-hidden="true"></span>
+        <span id="siteHost" class="site-host">Checking active tab...</span>
+      </div>
+      <div class="site-actions">
+        <span id="siteBadge" class="site-badge">Checking</span>
+        <button type="button" id="removeSiteBtn" class="btn-link-danger" hidden>Remove</button>
+      </div>
+    </section>
 
     <main id="controlsArea" class="controls">
       <!-- Eye Comfort Settings -->
@@ -39,24 +50,24 @@
 
         <div class="range-group">
           <div class="range-header">
-            <label for="brightnessRange">Brightness</label>
-            <span id="brightnessVal" class="range-value">100%</span>
+            <label for="brightnessRange" class="range-resettable" data-key="brightness" data-default="100" title="Double-click to reset">Brightness</label>
+            <span id="brightnessVal" class="range-value range-resettable" data-key="brightness" data-default="100" title="Double-click to reset">100%</span>
           </div>
           <input type="range" id="brightnessRange" min="70" max="110" step="1" value="100">
         </div>
 
         <div class="range-group">
           <div class="range-header">
-            <label for="contrastRange">Contrast</label>
-            <span id="contrastVal" class="range-value">100%</span>
+            <label for="contrastRange" class="range-resettable" data-key="contrast" data-default="100" title="Double-click to reset">Contrast</label>
+            <span id="contrastVal" class="range-value range-resettable" data-key="contrast" data-default="100" title="Double-click to reset">100%</span>
           </div>
           <input type="range" id="contrastRange" min="80" max="120" step="1" value="100">
         </div>
 
         <div class="range-group">
           <div class="range-header">
-            <label for="warmthRange">Blue Light Filter (Warmth)</label>
-            <span id="warmthVal" class="range-value">0%</span>
+            <label for="warmthRange" class="range-resettable" data-key="warmth" data-default="0" title="Double-click to reset">Blue Light Filter (Warmth)</label>
+            <span id="warmthVal" class="range-value range-resettable" data-key="warmth" data-default="0" title="Double-click to reset">0%</span>
           </div>
           <input type="range" id="warmthRange" min="0" max="40" step="1" value="0">
         </div>
@@ -69,6 +80,10 @@
         <button type="button" id="injectBtn" class="btn btn-primary">Apply to Current Tab</button>
       </div>
       <div id="feedbackMsg" class="feedback-msg" role="status" aria-live="polite"></div>
+      <div class="footer-meta">
+        <span>Toggle shortcut: <kbd>Alt+Shift+D</kbd></span>
+        <span>v1.1.0</span>
+      </div>
     </footer>
   </div>
 

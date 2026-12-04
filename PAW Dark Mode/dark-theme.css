@@ -1,9 +1,9 @@
 /* ==========================================================================
-   PAW Dark Mode - IBM Planning Analytics Workspace Koyu Tema (v4)
+   PAW Dark Mode - IBM Planning Analytics Workspace Dark Theme
    IBM Carbon Design System G100
    ========================================================================== */
 
-/* 1. Anti-FOUC (Beyaz Parlama Önleyici İlk Yükleme Kuralı) */
+/* 1. Anti-FOUC (Initial load rule preventing white flash) */
 html:not([data-paw-dark="false"]),
 html:not([data-paw-dark="false"]) body {
   background-color: #161616 !important;
@@ -11,7 +11,7 @@ html:not([data-paw-dark="false"]) body {
   color-scheme: dark !important;
 }
 
-/* 2. IBM Carbon (G100) Yükselti (Elevation) Paleti */
+/* 2. IBM Carbon (G100) Elevation Palette */
 html[data-paw-dark="true"] {
   --paw-bg-base: #161616;
   --paw-bg-surface: #1c1c1c;
@@ -38,7 +38,7 @@ html[data-paw-dark="true"] {
   --paw-scrollbar-thumb-hover: #525252;
   --paw-shadow: rgba(0, 0, 0, 0.6);
 
-  /* Geriye dönük uyumluluk takma adları (Shadow DOM & dinamik kurallar) */
+  /* Backward-compatibility aliases (Shadow DOM & dynamic rules) */
   --paw-bg-primary: var(--paw-bg-base);
   --paw-bg-secondary: var(--paw-bg-surface);
   --paw-bg-tertiary: var(--paw-bg-layer);
@@ -46,7 +46,7 @@ html[data-paw-dark="true"] {
   --paw-border: var(--paw-border-subtle);
 }
 
-/* 3. Göz Konforu Filtre Değişkenleri */
+/* 3. Eye Comfort Filter Variables */
 html[data-paw-dark="true"] {
   --paw-brightness: 1;
   --paw-contrast: 1;
@@ -58,7 +58,7 @@ html[data-paw-dark="true"][data-paw-filtered="true"] {
   filter: brightness(var(--paw-brightness)) contrast(var(--paw-contrast)) sepia(var(--paw-warmth)) !important;
 }
 
-/* 4. IBM Carbon Design System v10 + v11 & PAW Yerel Değişkenleri */
+/* 4. IBM Carbon Design System v10 + v11 & Native PAW Tokens */
 html[data-paw-dark="true"],
 html[data-paw-dark="true"].carbon-theme-g100,
 html[data-paw-dark="true"].carbon-theme-g90,
@@ -79,7 +79,7 @@ html[data-paw-dark="true"] .cds--g90,
 html[data-paw-dark="true"] .cds--g100,
 html[data-paw-dark="true"] .bx--white,
 html[data-paw-dark="true"] .bx--g10 {
-  /* PAW Dashboard / Shell Tema Değişkenleri */
+  /* PAW Dashboard / Shell Theme Variables */
   --pa-dashboard-theme-background-color: var(--paw-bg-base) !important;
   --pa-dashboard-theme-board-background-color: var(--paw-bg-base) !important;
   --pa-dashboard-theme-widget-background-color: var(--paw-bg-surface) !important;
@@ -90,7 +90,7 @@ html[data-paw-dark="true"] .bx--g10 {
   --pa-dashboard-theme-control-hover-background-color: var(--paw-bg-hover) !important;
   --customColor: var(--paw-text-primary) !important;
 
-  /* pa-glass / ba-common HSL Değişkenleri */
+  /* pa-glass / ba-common HSL Variables */
   --ui-01-h: 220 !important;
   --ui-01-s: 14% !important;
   --ui-01-l: 10% !important;
@@ -120,7 +120,7 @@ html[data-paw-dark="true"] .bx--g10 {
   --disabled-02-s: 8% !important;
   --disabled-02-l: 42% !important;
 
-  /* Carbon v11 Semantik Tokenlar */
+  /* Carbon v11 Semantic Tokens */
   --cds-background: var(--paw-bg-base) !important;
   --cds-background-hover: var(--paw-bg-hover) !important;
   --cds-background-active: var(--paw-bg-active) !important;
@@ -240,7 +240,7 @@ html[data-paw-dark="true"] .bx--g10 {
   --cds-overlay-01: rgba(0, 0, 0, 0.72) !important;
   --cds-shadow: var(--paw-shadow) !important;
 
-  /* Carbon v10 uyumluluk tokenları */
+  /* Carbon v10 Compatibility Tokens */
   --cds-ui-background: var(--paw-bg-base) !important;
   --cds-ui-01: var(--paw-bg-surface) !important;
   --cds-ui-02: var(--paw-bg-layer) !important;
@@ -292,7 +292,7 @@ html[data-paw-dark="true"] .bx--g10 {
   --cds-danger-02: #fa4d56 !important;
   --cds-danger: #da1e28 !important;
 
-  /* --bx-* ön ekli eski Carbon v10 değişkenleri */
+  /* Legacy Carbon v10 --bx-* Prefixed Tokens */
   --bx-ui-background: var(--paw-bg-base) !important;
   --bx-ui-01: var(--paw-bg-surface) !important;
   --bx-ui-02: var(--paw-bg-layer) !important;
@@ -308,7 +308,7 @@ html[data-paw-dark="true"] .bx--g10 {
   --bx-icon-02: var(--paw-text-secondary) !important;
 }
 
-/* 5. Ana Kök Yüzeyler (İç sarmalayıcı şeffaflığını bozmadan) */
+/* 5. Root App Surfaces (preserving inner wrapper transparency) */
 html[data-paw-dark="true"],
 html[data-paw-dark="true"] body,
 html[data-paw-dark="true"] body.glass,
@@ -321,7 +321,7 @@ html[data-paw-dark="true"] main {
   color: var(--paw-text-primary) !important;
 }
 
-/* Carbon v10 / v11 Araç Çubuğu Tooltip Balonları (Opak zemin + uyumlu ok) */
+/* Carbon v10 / v11 Toolbar Tooltips (opaque background + matching arrow) */
 html[data-paw-dark="true"] .bx--tooltip__trigger.bx--tooltip--a11y .bx--assistive-text,
 html[data-paw-dark="true"] .bx--tooltip--a11y .bx--assistive-text,
 html[data-paw-dark="true"] .cds--tooltip__trigger.cds--tooltip--a11y .cds--assistive-text,
@@ -357,7 +357,7 @@ html[data-paw-dark="true"] .cds--popover-caret {
   background-color: #393939 !important;
 }
 
-/* 6. Computed Style Motoru Kancaları + Kenar-Bazlı Çerçeve Koruması */
+/* 6. Computed Style Engine Hooks + Per-Side Border Preservation */
 html[data-paw-dark="true"] [data-paw-bg="1"] {
   background-color: var(--paw-bg-base) !important;
 }
@@ -429,7 +429,7 @@ html[data-paw-dark="true"] [data-paw-fill="transparent"] {
   fill: transparent !important;
 }
 
-/* 7. Üst Uygulama Çubuğu, Butonlar ve İkon Görünürlüğü */
+/* 7. Top Application Bar, Buttons & Icon Contrast */
 html[data-paw-dark="true"] header,
 html[data-paw-dark="true"] nav,
 html[data-paw-dark="true"] aside,
@@ -450,7 +450,7 @@ html[data-paw-dark="true"] [role="tab"] {
   color: var(--paw-text-primary);
 }
 
-/* Sayfa içi gerçek birincil eylem butonları (ör. Create button) IBM mavi + beyaz metin */
+/* Primary page-level CTA buttons (e.g. Create button): IBM blue + white label */
 html[data-paw-dark="true"] button.blue-button-class,
 html[data-paw-dark="true"] .bx--modal .bx--btn--primary:not(.bx--btn--icon-only),
 html[data-paw-dark="true"] .cds--modal .cds--btn--primary:not(.cds--btn--icon-only) {
@@ -490,7 +490,7 @@ html[data-paw-dark="true"] .bx--btn--primary:where(:not(.cds--btn--icon-only):no
   color: #ffffff !important;
 }
 
-/* Üst Uygulama Çubuğu ("IBM Planning Analytics"), İkon-Only ve Yan Panel butonları şeffaf koyu */
+/* App Bar ("IBM Planning Analytics"), Icon-Only & Side Rail buttons: transparent dark */
 html[data-paw-dark="true"] header .cds--btn--primary,
 html[data-paw-dark="true"] header .bx--btn--primary,
 html[data-paw-dark="true"] nav .cds--btn--primary,
@@ -627,7 +627,7 @@ html[data-paw-dark="true"] button.toolbarButtonWithText {
   border-color: transparent !important;
 }
 
-/* Overflow menü ikonları (... üç nokta) her zaman net görünsün */
+/* Overflow menu icons (... three dots) remain crisp */
 html[data-paw-dark="true"] .bx--overflow-menu__icon,
 html[data-paw-dark="true"] .cds--overflow-menu__icon,
 html[data-paw-dark="true"] .bx--overflow-menu svg,
@@ -636,7 +636,7 @@ html[data-paw-dark="true"] .cds--overflow-menu svg {
   color: var(--paw-text-primary) !important;
 }
 
-/* Evrensel Hover Beyazlama Koruması */
+/* Universal Hover White-Flash Guard */
 html[data-paw-dark="true"] button:where(:not(.cds--btn--primary):not(.bx--btn--primary):not(.blue-button-class):not(.flexlayout__tab_toolbar_button):not(:disabled)):hover,
 html[data-paw-dark="true"] [role="button"]:not(.blue-button-class):hover,
 html[data-paw-dark="true"] [role="tab"]:hover,
@@ -654,7 +654,7 @@ html[data-paw-dark="true"] .bx--tabs--scrollable__nav-link:hover {
   color: #ffffff !important;
 }
 
-/* SVG İkon Netliği (fill="none" korunur) */
+/* SVG Icon Contrast (preserving fill="none") */
 html[data-paw-dark="true"] button svg,
 html[data-paw-dark="true"] [role="button"] svg,
 html[data-paw-dark="true"] [role="tab"] svg,
@@ -690,7 +690,7 @@ html[data-paw-dark="true"] .resize-handle svg {
   color: var(--paw-text-primary) !important;
 }
 
-/* 8. Tablolar, Ağaçlar ve Liste Öğeleri */
+/* 8. Tables, Trees & List Items */
 html[data-paw-dark="true"] thead,
 html[data-paw-dark="true"] .bx--data-table th,
 html[data-paw-dark="true"] .cds--data-table th,
@@ -737,7 +737,7 @@ html[data-paw-dark="true"] [class*="ag-cell-focus"] {
   color: #ffffff !important;
 }
 
-/* 9. Carbon Modallar, Popover, Açılır Menüler, Tooltip ve Form Girdileri */
+/* 9. Carbon Modals, Popovers, Dropdowns, Tooltips & Form Inputs */
 html[data-paw-dark="true"] [role="dialog"],
 html[data-paw-dark="true"] [role="menu"],
 html[data-paw-dark="true"] [role="listbox"],
@@ -840,7 +840,7 @@ html[data-paw-dark="true"] textarea::placeholder {
   color: var(--paw-text-muted) !important;
 }
 
-/* Carbon Onay Kutuları & Radyo Düğmeleri */
+/* Carbon Checkboxes & Radio Controls */
 html[data-paw-dark="true"] input[type="checkbox"],
 html[data-paw-dark="true"] input[type="radio"] {
   accent-color: var(--paw-accent) !important;
@@ -883,13 +883,13 @@ html[data-paw-dark="true"] a.truste_accessible_link {
   color: var(--paw-text-muted) !important;
 }
 
-/* 10. Kod Editörleri (CodeMirror 6, Monaco, Ace & PAW TI Proses / Rules Editörleri) */
+/* 10. Code Editors (CodeMirror 6, Monaco, Ace & PAW TI Process / Rules Editors) */
 html[data-paw-dark="true"] ::selection {
   background-color: rgba(56, 139, 253, 0.38) !important;
   color: #ffffff !important;
 }
 
-/* PAW Rules & Process Editör Çerçeve ve Araç Çubukları */
+/* PAW Rules & Process Editor Frames and Toolbars */
 html[data-paw-dark="true"] .pa-process-editor,
 html[data-paw-dark="true"] .pa-process-editor-body,
 html[data-paw-dark="true"] .pa-process-editor-header,
@@ -910,7 +910,7 @@ html[data-paw-dark="true"] .pa-rules-editor-script-container__toolbar {
   border-color: var(--paw-border-subtle) !important;
 }
 
-/* PAW Rules & Process Araç Çubuğu İkonları (Koyu zemin üstünde parlak ikon) */
+/* PAW Rules & Process Toolbar Icons (high-contrast on dark surface) */
 html[data-paw-dark="true"] .pa-rules-editor .pa--commonButton,
 html[data-paw-dark="true"] .pa-process-editor .pa--commonButton,
 html[data-paw-dark="true"] .pa-rules-editor-script-container__toolbar button,
@@ -940,7 +940,7 @@ html[data-paw-dark="true"] .pa-rules-editor-script-container__toolbar .selectedS
   border-color: var(--paw-accent) !important;
 }
 
-/* CodeMirror 6 (VS Code Dark+ Estetiği + Yüksek Okunabilir Mavi Seçim) */
+/* CodeMirror 6 (VS Code Dark+ aesthetic + high-contrast blue selection) */
 html[data-paw-dark="true"] .cm-editor {
   background-color: var(--paw-code-bg) !important;
   color: var(--paw-text-primary) !important;
@@ -965,7 +965,7 @@ html[data-paw-dark="true"] .cm-editor .cm-activeLineGutter {
   font-weight: 600 !important;
 }
 
-/* İç katmanlar şeffaf kalmalı ki altındaki mavi seçim (.cm-selectionLayer) ve satır vurgusu görünsün */
+/* Inner layers stay transparent so the underlying selection (.cm-selectionLayer) and active line show through */
 html[data-paw-dark="true"] .cm-editor .cm-scroller,
 html[data-paw-dark="true"] .cm-editor .cm-content,
 html[data-paw-dark="true"] .cm-editor .cm-line,
@@ -998,7 +998,7 @@ html[data-paw-dark="true"] .cm-editor.cm-focused .cm-cursor {
   border-left: 2px solid #78a9ff !important;
 }
 
-/* CodeMirror 6 Arama / Değiştirme (Ctrl+F) Paneli ve Otomatik Tamamlama */
+/* CodeMirror 6 Search / Replace (Ctrl+F) Panel, Fold Markers, Brackets, Diagnostics & Autocomplete */
 html[data-paw-dark="true"] .cm-editor .cm-panels,
 html[data-paw-dark="true"] .cm-editor .cm-panels-top,
 html[data-paw-dark="true"] .cm-editor .cm-panels-bottom,
@@ -1029,6 +1029,14 @@ html[data-paw-dark="true"] .cm-panel button.cm-button {
   background-color: var(--paw-bg-elevated) !important;
   color: var(--paw-text-primary) !important;
   border: 1px solid var(--paw-border-strong) !important;
+  border-radius: 2px;
+}
+
+html[data-paw-dark="true"] .cm-editor .cm-panel .cm-button:focus-visible,
+html[data-paw-dark="true"] .cm-editor .cm-search .cm-button:focus-visible,
+html[data-paw-dark="true"] .cm-panel button.cm-button:focus-visible {
+  outline: 1px solid var(--paw-accent) !important;
+  outline-offset: 1px;
 }
 
 html[data-paw-dark="true"] .cm-editor .cm-panel .cm-button:hover,
@@ -1089,7 +1097,33 @@ html[data-paw-dark="true"] .cm-editor .cm-tooltip-autocomplete > ul > li[aria-se
   color: #ffffff !important;
 }
 
-/* Monaco & Ace / CodeMirror 5 Yedekleri */
+html[data-paw-dark="true"] .cm-editor .cm-foldPlaceholder {
+  background-color: var(--paw-bg-elevated) !important;
+  color: var(--paw-text-secondary) !important;
+  border: 1px solid var(--paw-border-strong) !important;
+}
+
+html[data-paw-dark="true"] .cm-editor .cm-matchingBracket {
+  background-color: rgba(69, 137, 255, 0.28) !important;
+  outline: 1px solid rgba(120, 169, 255, 0.55) !important;
+  color: #ffffff !important;
+}
+
+html[data-paw-dark="true"] .cm-editor .cm-nonmatchingBracket {
+  background-color: rgba(250, 77, 86, 0.30) !important;
+  outline: 1px solid #fa4d56 !important;
+}
+
+html[data-paw-dark="true"] .cm-editor .cm-panel-lint,
+html[data-paw-dark="true"] .cm-editor .cm-tooltip-hover,
+html[data-paw-dark="true"] .cm-editor .cm-tooltip-lint,
+html[data-paw-dark="true"] .cm-editor .cm-diagnostic {
+  background-color: var(--paw-bg-elevated) !important;
+  color: var(--paw-text-primary) !important;
+  border-color: var(--paw-border-strong) !important;
+}
+
+/* Monaco & Ace / CodeMirror 5 Fallbacks */
 html[data-paw-dark="true"] .monaco-editor,
 html[data-paw-dark="true"] .monaco-editor-background,
 html[data-paw-dark="true"] .monaco-editor .margin,
@@ -1124,9 +1158,8 @@ html[data-paw-dark="true"] .monaco-editor .cursors-layer .cursor {
   border-color: #78a9ff !important;
 }
 
-/* 11. Kaydırma Çubukları: Genel kaydırma çubukları `color-scheme: dark` ile doğal kalır;
-   gizli tablo kaydırma alanlarını bozmamak için yalnızca yan panel ve kod editöründe
-   yumuşak koyu kaydırma çubuğu uygulanır. */
+/* 11. Scrollbars: Global scrollbars follow native color-scheme: dark so hidden table header
+   scrollers remain unaffected; subtle custom scrollbars are scoped strictly to flyoutPane and CodeMirror. */
 html[data-paw-dark="true"] .flyoutPane ::-webkit-scrollbar,
 html[data-paw-dark="true"] .cm-scroller::-webkit-scrollbar {
   width: 8px;
@@ -1150,10 +1183,10 @@ html[data-paw-dark="true"] .cm-scroller::-webkit-scrollbar-thumb:hover {
 }
 
 /* ==========================================================================
-   12. Canlı Doğrulanmış Legacy / Tokenize Edilmemiş PAW Yüzeyleri
+   12. Live-Verified PAW Legacy & Un-tokenized Surfaces
    ========================================================================== */
 
-/* 12a. Home Sayfası (?perspective=pa-home) */
+/* 12a. Home Page (?perspective=pa-home) */
 html[data-paw-dark="true"] .contentnav-content,
 html[data-paw-dark="true"] .bx--tab-content.contentnav-content,
 html[data-paw-dark="true"] .pa-plan-home-tile-wrapper,
@@ -1259,7 +1292,7 @@ html[data-paw-dark="true"] .bx--tabs--scrollable__nav-item--selected .bx--tabs--
   border-bottom-color: var(--paw-accent) !important;
 }
 
-/* 12b. Modeling Üst Araç Çubuğu, Sol Dikey Ray & Databases Veri Ağacı */
+/* 12b. Modeling Action Bar, Left Vertical Rail & Databases Data Tree */
 html[data-paw-dark="true"] .modeling-actionbar,
 html[data-paw-dark="true"] .modeling-actionbar .leading,
 html[data-paw-dark="true"] .toolpane.toolpaneTop,
@@ -1278,7 +1311,7 @@ html[data-paw-dark="true"] .modeling-actionbar button.comboBox {
   border-color: transparent !important;
 }
 
-/* Orijinal kenarlık ayırıcılarını koru; asla 4 kenarlık kutu çizme */
+/* Preserve original separator edges; never invent 4-sided boxes */
 html[data-paw-dark="true"] .modeling-actionbar .newWorkbenchButton,
 html[data-paw-dark="true"] .modeling-actionbar .cubeButton,
 html[data-paw-dark="true"] .modeling-actionbar .processButton,
@@ -1322,7 +1355,7 @@ html[data-paw-dark="true"] .modeling-actionbar svg use {
   color: var(--paw-text-primary) !important;
 }
 
-/* Sol Dikey Ray (Databases / Search / Recents / Notes / Preferences) */
+/* Left Vertical Rail (Databases / Search / Recents / Notes / Preferences) */
 html[data-paw-dark="true"] .navbar.toolpaneLeft .ba-pushbutton button {
   background-color: transparent !important;
   border-color: transparent !important;
@@ -1349,7 +1382,7 @@ html[data-paw-dark="true"] .navbar.toolpaneLeft svg:not([fill="none"]) {
   color: var(--paw-text-primary) !important;
 }
 
-/* Flyout Panel & Databases Veri Ağacı */
+/* Flyout Pane & Databases Data Tree */
 html[data-paw-dark="true"] .flyoutPane,
 html[data-paw-dark="true"] .flyoutPane .pane-content,
 html[data-paw-dark="true"] .pa-modeling-workbench-accordion-container {
@@ -1389,7 +1422,7 @@ html[data-paw-dark="true"] .ba-common-listItem:focus {
   outline-color: var(--paw-accent) !important;
 }
 
-/* Ağaç satırı içi kapsayıcı ve üç-nokta butonları şeffaf kalsın; odak çerçevesini kesmesin */
+/* Tree row inner wrappers and overflow action buttons stay transparent so the focus ring stays unbroken */
 html[data-paw-dark="true"] .ba-common-treeItem > *,
 html[data-paw-dark="true"] .ba-common-treeItem div,
 html[data-paw-dark="true"] .ba-common-treeItem button,
@@ -1420,7 +1453,7 @@ html[data-paw-dark="true"] .ba-common-listItem.ba-common-treeItem .bx--overflow-
   fill: var(--paw-text-primary) !important;
 }
 
-/* Boş Durum İllüstrasyonu (Siyah kutu / invert olmadan temel arka planla bütünleşik) */
+/* Empty-State Illustration (blended cleanly into base background without dark boxes or invert) */
 html[data-paw-dark="true"] .flex-layout-empty-state-container,
 html[data-paw-dark="true"] .flex-layout-empty-state,
 html[data-paw-dark="true"] .pa-empty-state-container,
@@ -1437,7 +1470,7 @@ html[data-paw-dark="true"] img.pa-empty-state-image {
   background-color: transparent !important;
 }
 
-/* 12c. FlexLayout Çalışma Sekmeleri */
+/* 12c. FlexLayout Workspace Tabs */
 html[data-paw-dark="true"] .flexlayout__tabset,
 html[data-paw-dark="true"] .flexlayout__tabset_tabbar_outer {
   background-color: var(--paw-bg-base) !important;
@@ -1510,7 +1543,7 @@ html[data-paw-dark="true"] .flexlayout__tab {
   color: var(--paw-text-primary) !important;
 }
 
-/* 12d. Cube Viewer Araç Çubuğu, Boyut Seçiciler ve HTML5 Canvas Grid */
+/* 12d. Cube Viewer Toolbar, Dimension Overviews & HTML5 Canvas Grid */
 html[data-paw-dark="true"] .paWidgetContainer,
 html[data-paw-dark="true"] .tm1mdvWidget,
 html[data-paw-dark="true"] .tm1mdvWidgetContent,
@@ -1563,7 +1596,7 @@ html[data-paw-dark="true"] .widget_toolbar button.toggleButton.selected {
   border-color: var(--paw-accent) !important;
 }
 
-/* Dimension Overview (.pa--dimensionoverview): Yerel Carbon G100 tokenlarına güvenir, ek kutu/çizgi eklemez */
+/* Dimension Overview (.pa--dimensionoverview): relies on native Carbon G100 tokens without extra boxes */
 html[data-paw-dark="true"] .pa--dimensionoverview {
   background-color: var(--paw-bg-surface) !important;
   color: var(--paw-text-primary) !important;
@@ -1580,7 +1613,7 @@ html[data-paw-dark="true"] .pa--dimensionoverview .bx--list-box:hover {
   background-color: var(--paw-bg-hover) !important;
 }
 
-/* HTML5 <canvas> Grid (canvas-theme.js yerel boyama + CSS filtresi yedeği) */
+/* HTML5 <canvas> Grid (canvas-theme.js native painting + CSS filter fallback) */
 html[data-paw-dark="true"] .CanvasGrid canvas:not([data-paw-canvas-native="true"]),
 html[data-paw-dark="true"] .pa-canvas-grid-container canvas:not([data-paw-canvas-native="true"]),
 html[data-paw-dark="true"] canvas.dataContent:not([data-paw-canvas-native="true"]),
@@ -1595,7 +1628,7 @@ html[data-paw-dark="true"] canvas[data-paw-canvas-native="true"] {
   background-color: var(--paw-bg-base) !important;
 }
 
-/* 12e. Dimension & Attribute Editörü */
+/* 12e. Dimension & Attribute Editor */
 html[data-paw-dark="true"] .pa-dimension-editor-container,
 html[data-paw-dark="true"] div.pa-canvas-grid-container,
 html[data-paw-dark="true"] .pa-dimension-editor-body .pa-canvas-grid-empty-state-container {
@@ -1676,7 +1709,7 @@ html[data-paw-dark="true"] .pa-canvas-grid-cell-editor-container input {
   border-color: var(--paw-accent) !important;
 }
 
-/* 12f. Book / Dashboard Araç Çubuğu, Sayfa Sekmeleri & Eylem Butonu Widgetları */
+/* 12f. Book / Dashboard Toolbar, Page Tabs & Action Button Widgets */
 html[data-paw-dark="true"] .toolbarDockRoot,
 html[data-paw-dark="true"] .toolbarDockContainer,
 html[data-paw-dark="true"] .toolbarDockContainer .OnDemandToolbarSection,
@@ -1799,4 +1832,266 @@ html[data-paw-dark="true"] .staticContent.fill-color1.border-color3:hover {
 html[data-paw-dark="true"] .actionButtonWidgetTextSpan,
 html[data-paw-dark="true"] .actionButtonWidget .note-editable {
   color: var(--paw-text-primary) !important;
+}
+
+/* 12g. Empty Task States, Table Skeletons, Pagination, Tearsheets, Flatpickr, Set Editor & Context Menus */
+html[data-paw-dark="true"] .pa-plan-myTasks-emptyState {
+  background-color: var(--paw-bg-surface) !important;
+  color: var(--paw-text-primary) !important;
+}
+
+html[data-paw-dark="true"] .bx--data-table--skeleton td span,
+html[data-paw-dark="true"] .cds--data-table--skeleton td span {
+  background-color: var(--paw-bg-elevated) !important;
+}
+
+html[data-paw-dark="true"] .bx--pagination,
+html[data-paw-dark="true"] .cds--pagination {
+  background-color: var(--paw-bg-layer) !important;
+  color: var(--paw-text-primary) !important;
+  border-top-color: var(--paw-border-subtle) !important;
+}
+
+html[data-paw-dark="true"] .bx--pagination__text,
+html[data-paw-dark="true"] .cds--pagination__text {
+  color: var(--paw-text-secondary) !important;
+}
+
+html[data-paw-dark="true"] .bx--pagination__button,
+html[data-paw-dark="true"] .cds--pagination__button {
+  background-color: transparent !important;
+  color: var(--paw-text-primary) !important;
+  border-color: var(--paw-border-subtle) !important;
+}
+
+html[data-paw-dark="true"] .bx--pagination__button:not(:disabled):hover,
+html[data-paw-dark="true"] .cds--pagination__button:not(:disabled):hover {
+  background-color: var(--paw-bg-hover) !important;
+  color: #ffffff !important;
+}
+
+html[data-paw-dark="true"] .bx--pagination__button:disabled,
+html[data-paw-dark="true"] .cds--pagination__button:disabled {
+  background-color: transparent !important;
+  color: var(--paw-text-muted) !important;
+}
+
+html[data-paw-dark="true"] .bx--select__arrow,
+html[data-paw-dark="true"] .cds--select__arrow {
+  fill: var(--paw-text-primary) !important;
+}
+
+html[data-paw-dark="true"] .bx--table-toolbar,
+html[data-paw-dark="true"] .cds--table-toolbar,
+html[data-paw-dark="true"] .bx--toolbar-content,
+html[data-paw-dark="true"] .cds--toolbar-content {
+  background-color: var(--paw-bg-surface) !important;
+  color: var(--paw-text-primary) !important;
+}
+
+html[data-paw-dark="true"] .bx--data-table tbody tr.bx--parent-row--expanded,
+html[data-paw-dark="true"] .bx--data-table tbody tr.bx--expandable-row,
+html[data-paw-dark="true"] .cds--data-table tbody tr.cds--expandable-row {
+  background-color: var(--paw-bg-surface) !important;
+}
+
+html[data-paw-dark="true"] .bx--child-row-inner-container,
+html[data-paw-dark="true"] .cds--child-row-inner-container {
+  color: var(--paw-text-primary) !important;
+}
+
+html[data-paw-dark="true"] .c4p--tearsheet,
+html[data-paw-dark="true"] .c4p--tearsheet__container,
+html[data-paw-dark="true"] .c4p--tearsheet__header,
+html[data-paw-dark="true"] .c4p--tearsheet__main,
+html[data-paw-dark="true"] .c4p--tearsheet__footer,
+html[data-paw-dark="true"] .c4p--side-panel,
+html[data-paw-dark="true"] .exp--tearsheet,
+html[data-paw-dark="true"] .bx--modal-header,
+html[data-paw-dark="true"] .bx--modal-content,
+html[data-paw-dark="true"] .bx--modal-footer,
+html[data-paw-dark="true"] .cds--modal-header,
+html[data-paw-dark="true"] .cds--modal-content,
+html[data-paw-dark="true"] .cds--modal-footer {
+  background-color: var(--paw-bg-surface) !important;
+  color: var(--paw-text-primary) !important;
+  border-color: var(--paw-border-subtle) !important;
+}
+
+html[data-paw-dark="true"] .bx--accordion__item,
+html[data-paw-dark="true"] .cds--accordion__item {
+  border-color: var(--paw-border-subtle) !important;
+}
+
+html[data-paw-dark="true"] .bx--accordion__heading,
+html[data-paw-dark="true"] .cds--accordion__heading {
+  background-color: transparent !important;
+  color: var(--paw-text-primary) !important;
+}
+
+html[data-paw-dark="true"] .bx--accordion__heading:hover,
+html[data-paw-dark="true"] .cds--accordion__heading:hover {
+  background-color: var(--paw-bg-hover) !important;
+}
+
+html[data-paw-dark="true"] .bx--accordion__content,
+html[data-paw-dark="true"] .cds--accordion__content {
+  color: var(--paw-text-secondary) !important;
+}
+
+html[data-paw-dark="true"] .bx--tag--gray,
+html[data-paw-dark="true"] .bx--tag--cool-gray,
+html[data-paw-dark="true"] .bx--tag--warm-gray,
+html[data-paw-dark="true"] .cds--tag--gray,
+html[data-paw-dark="true"] .cds--tag--cool-gray,
+html[data-paw-dark="true"] .cds--tag--warm-gray {
+  background-color: var(--paw-bg-elevated) !important;
+  color: var(--paw-text-primary) !important;
+}
+
+html[data-paw-dark="true"] .bx--toggle-input__label,
+html[data-paw-dark="true"] .cds--toggle__label,
+html[data-paw-dark="true"] .bx--toggle__text--off,
+html[data-paw-dark="true"] .bx--toggle__text--on {
+  color: var(--paw-text-primary) !important;
+}
+
+html[data-paw-dark="true"] .bx--snippet,
+html[data-paw-dark="true"] .cds--snippet,
+html[data-paw-dark="true"] .bx--file__selected-file,
+html[data-paw-dark="true"] .cds--file__selected-file {
+  background-color: var(--paw-bg-layer) !important;
+  color: var(--paw-text-primary) !important;
+  border-color: var(--paw-border-subtle) !important;
+}
+
+html[data-paw-dark="true"] .bx--number__control-btn,
+html[data-paw-dark="true"] .cds--number__control-btn {
+  background-color: transparent !important;
+  color: var(--paw-text-primary) !important;
+}
+
+html[data-paw-dark="true"] .bx--number__control-btn svg,
+html[data-paw-dark="true"] .cds--number__control-btn svg {
+  fill: var(--paw-text-primary) !important;
+}
+
+/* Flatpickr Date Picker Calendar Popups */
+html[data-paw-dark="true"] .flatpickr-calendar,
+html[data-paw-dark="true"] .flatpickr-months,
+html[data-paw-dark="true"] .flatpickr-month,
+html[data-paw-dark="true"] .flatpickr-weekdays,
+html[data-paw-dark="true"] span.flatpickr-weekday,
+html[data-paw-dark="true"] .flatpickr-days,
+html[data-paw-dark="true"] .dayContainer {
+  background-color: var(--paw-bg-elevated) !important;
+  color: var(--paw-text-primary) !important;
+  border-color: var(--paw-border-strong) !important;
+}
+
+html[data-paw-dark="true"] .flatpickr-current-month,
+html[data-paw-dark="true"] .flatpickr-current-month input.cur-year,
+html[data-paw-dark="true"] .flatpickr-current-month .flatpickr-monthDropdown-months {
+  background-color: var(--paw-bg-field) !important;
+  color: var(--paw-text-primary) !important;
+}
+
+html[data-paw-dark="true"] span.flatpickr-weekday {
+  color: var(--paw-text-secondary) !important;
+}
+
+html[data-paw-dark="true"] .flatpickr-prev-month svg,
+html[data-paw-dark="true"] .flatpickr-next-month svg {
+  fill: var(--paw-text-primary) !important;
+}
+
+html[data-paw-dark="true"] .flatpickr-day {
+  color: var(--paw-text-primary) !important;
+}
+
+html[data-paw-dark="true"] .flatpickr-day:hover,
+html[data-paw-dark="true"] .flatpickr-day:focus {
+  background-color: var(--paw-bg-hover) !important;
+  border-color: var(--paw-bg-hover) !important;
+}
+
+html[data-paw-dark="true"] .flatpickr-day.today {
+  border-color: var(--paw-accent) !important;
+  color: var(--paw-link) !important;
+}
+
+html[data-paw-dark="true"] .flatpickr-day.selected,
+html[data-paw-dark="true"] .flatpickr-day.startRange,
+html[data-paw-dark="true"] .flatpickr-day.endRange {
+  background-color: #0f62fe !important;
+  border-color: #0f62fe !important;
+  color: #ffffff !important;
+}
+
+html[data-paw-dark="true"] .flatpickr-day.inRange {
+  background-color: var(--paw-bg-selected) !important;
+  border-color: var(--paw-bg-selected) !important;
+  box-shadow: none !important;
+}
+
+html[data-paw-dark="true"] .flatpickr-day.flatpickr-disabled,
+html[data-paw-dark="true"] .flatpickr-day.prevMonthDay,
+html[data-paw-dark="true"] .flatpickr-day.nextMonthDay {
+  color: var(--paw-text-muted) !important;
+}
+
+/* Set Editor, Legacy Context Menus & FlexLayout Splitters */
+html[data-paw-dark="true"] .pa-set-editor,
+html[data-paw-dark="true"] .pa-set-editor-header,
+html[data-paw-dark="true"] .pa-set-editor-body,
+html[data-paw-dark="true"] .pa-set-editor-pane,
+html[data-paw-dark="true"] .pa-set-editor-toolbar,
+html[data-paw-dark="true"] .pa-set-editor-footer,
+html[data-paw-dark="true"] .pa-mdx-editor,
+html[data-paw-dark="true"] .pa-member-list,
+html[data-paw-dark="true"] .pa-set-list {
+  background-color: var(--paw-bg-surface) !important;
+  color: var(--paw-text-primary) !important;
+  border-color: var(--paw-border-subtle) !important;
+}
+
+html[data-paw-dark="true"] .ba-common-contextMenu,
+html[data-paw-dark="true"] .ba-common-menu,
+html[data-paw-dark="true"] .dijitMenuPopup,
+html[data-paw-dark="true"] .dijitMenu,
+html[data-paw-dark="true"] .ui-menu {
+  background-color: var(--paw-bg-elevated) !important;
+  color: var(--paw-text-primary) !important;
+  border-color: var(--paw-border-strong) !important;
+  box-shadow: 0 8px 24px var(--paw-shadow) !important;
+}
+
+html[data-paw-dark="true"] .ba-common-menuItem:hover,
+html[data-paw-dark="true"] .dijitMenuItemHover,
+html[data-paw-dark="true"] .dijitMenuItemSelected,
+html[data-paw-dark="true"] .ui-menu-item-wrapper.ui-state-active {
+  background-color: var(--paw-bg-hover) !important;
+  color: #ffffff !important;
+}
+
+html[data-paw-dark="true"] .flexlayout__splitter {
+  background-color: var(--paw-bg-base) !important;
+}
+
+html[data-paw-dark="true"] .flexlayout__splitter:hover,
+html[data-paw-dark="true"] .flexlayout__splitter_drag {
+  background-color: var(--paw-accent) !important;
+}
+
+html[data-paw-dark="true"] .flexlayout__border {
+  background-color: var(--paw-bg-surface) !important;
+  border-color: var(--paw-border-subtle) !important;
+}
+
+@media print {
+  html[data-paw-dark="true"],
+  html[data-paw-dark="true"][data-paw-filtered="true"] {
+    filter: none !important;
+    color-scheme: light !important;
+  }
 }

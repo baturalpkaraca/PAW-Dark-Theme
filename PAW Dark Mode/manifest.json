@@ -1,13 +1,25 @@
 {
   "manifest_version": 3,
   "name": "PAW Dark Mode - IBM Planning Analytics Dark Theme",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "An eye-friendly IBM Carbon G100 dark theme extension for IBM Planning Analytics Workspace (PAW).",
   "permissions": [
     "storage",
     "activeTab",
     "scripting"
   ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "commands": {
+    "toggle-dark-mode": {
+      "suggested_key": {
+        "default": "Alt+Shift+D",
+        "mac": "Alt+Shift+D"
+      },
+      "description": "Toggle PAW Dark Mode on or off"
+    }
+  },
   "host_permissions": [
     "*://*.planning-analytics.cloud.ibm.com/*",
     "*://*.planninganalytics.cloud.ibm.com/*",

@@ -70,15 +70,17 @@
 
   let currentSettings = { ...DEFAULT_SETTINGS };
   let observer = null;
-  let shadowObservers = [];
+  const shadowObservers = new Map();
   let hookedShadowRoots = new WeakSet();
   const activeShadowRoots = new Set();
-  let hookedShadowStyles = new Set();
-  let processedSheets = new WeakSet();
+  const hookedShadowStyles = new Set();
+  const processedSheets = new WeakMap();
+  const emittedDynamicRules = new Set();
   let dynamicStyleEl = null;
-  let dynamicCssBuffer = [];
+  const dynamicCssBuffer = [];
   let lastHoverTarget = null;
 
+  const STORAGE_CACHE_KEY = '__paw_dark_cache_v1';
   const pendingQueue = new Map(); // Element -> boolean (forceRecheck)
   let batchScheduled = false;
   let sheetScanScheduled = false;
@@ -86,7 +88,7 @@
   const root = document.documentElement;
   const DARK_SCOPE = 'html[data-paw-dark="true"]';
 
-  // ---------------- Renk Yardımcıları ----------------
+  // ---------------- Color Utilities ----------------
 
   const NAMED_COLORS = {
     transparent: [0, 0, 0, 0],
@@ -269,7 +271,7 @@
     return rgba[2] > rgba[0] + 40 && rgba[2] > 100 && rgba[0] < 40;
   }
 
-  // CodeMirror 6 açık sözdizimi renklerini VS Code Dark+ tonlarına çevirir
+  // Map CodeMirror 6 light syntax colors to VS Code Dark+ tones
   function mapCodeSyntaxColor(rgba) {
     if (!rgba || rgba[3] < 0.25) return null;
     const [r, g, b] = rgba;
@@ -288,7 +290,7 @@
     return null;
   }
 
-  // ---------------- Carbon G100 Sınıf Senkronizasyonu ----------------
+  // ---------------- Carbon G100 Theme Class Sync ----------------
 
   function syncCarbonThemeClass(enabled) {
     if (!root || !root.classList || typeof root.classList.contains !== 'function') return;
@@ -322,7 +324,7 @@
     }
   }
 
-  // ---------------- CSSOM Stil Sayfası Tarayıcısı ----------------
+  // ---------------- CSSOM Stylesheet Scanner ----------------
 
   function splitTopLevelCommas(selectorText) {
     const parts = [];
@@ -381,14 +383,14 @@
     return scoped.length ? scoped.join(', ') : null;
   }
 
-  function inspectCssRules(cssRules, outLines) {
-    for (let i = 0; i < cssRules.length; i++) {
+  function inspectCssRules(cssRules, outLines, startIndex = 0) {
+    for (let i = Math.max(0, startIndex); i < cssRules.length; i++) {
       const rule = cssRules[i];
 
       if (rule.type === CSSRule.STYLE_RULE) {
         if (!rule.selectorText) continue;
 
-        // PAW'ın yerleşik Carbon tema bloklarını yeniden yazma (G100 zaten etkinleştirilir)
+        // Skip PAW's built-in Carbon theme blocks (G100 is already activated natively)
         if (/\.(?:carbon-theme-(?:white|g10|g90|g100)|cds--(?:white|g10|g90|g100)|bx--(?:white|g10))\b/i.test(rule.selectorText)) {
           continue;
         }
@@ -400,7 +402,7 @@
         const decls = [];
         const isSyntaxRule = /(?:[\u037b-\u037d][0-9a-z_-]+|\.cm-(?!editor|gutters|scroller|content|line|activeLine|selectionBackground|selectionLayer|cursor)|\.CodeMirror-|\.ace_|\.mtk)/i.test(rule.selectorText);
 
-        // Arka plan kontrolü
+        // Background color inspection
         const isProtectedComponentRule = /(?:\.cm-selectionBackground|\.cm-selectionLayer|\.cm-content|\.cm-line|\.cm-activeLine|\.cm-cursor|\.view-overlays|\.selected-text|\.ace_selection|\.CodeMirror-selected|\.pa--dimensionoverview)/i.test(rule.selectorText);
         const isTreeItemChildRule = /\.(?:ba-common-treeItem|ba-common-listItem)(?:[^\s,>~+]*)\s+[^\s,]/i.test(rule.selectorText);
         let bgStr = style.backgroundColor;
@@ -429,7 +431,7 @@
           }
         }
 
-        // Metin rengi veya CM6 sözdizimi rengi kontrolü
+        // Text color or CM6 syntax color inspection
         const colorRgba = parseCssColorValue(style.color);
         if (colorRgba) {
           if (isSyntaxRule) {
@@ -449,7 +451,7 @@
           }
         }
 
-        // Kenarlık rengi kontrolü
+        // Border color inspection
         if (!isProtectedComponentRule && !isSyntaxRule) {
           const borderTargets = [
             ['borderColor', 'border-color'],
@@ -467,7 +469,7 @@
           }
         }
 
-        // SVG fill / stroke kontrolü
+        // SVG fill / stroke inspection
         const fillRgba = parseCssColorValue(style.fill);
         if (fillRgba && isNeutralDark(fillRgba, 120)) {
           decls.push('fill: var(--paw-text-primary) !important;');
@@ -523,21 +525,43 @@
     const newLines = [];
     for (let i = 0; i < sheets.length; i++) {
       const sheet = sheets[i];
-      if (processedSheets.has(sheet)) continue;
+      const prev = processedSheets.get(sheet);
+      if (prev === -1) continue;
 
       const ownerNode = sheet.ownerNode;
       if (ownerNode && (ownerNode.id === 'paw-dynamic-dark-styles' || (ownerNode.href && ownerNode.href.includes('dark-theme.css')))) {
-        processedSheets.add(sheet);
+        processedSheets.set(sheet, -1);
         continue;
       }
 
       try {
         const rules = sheet.cssRules;
         if (!rules || rules.length === 0) continue;
-        processedSheets.add(sheet);
-        inspectCssRules(rules, newLines);
+
+        const count = rules.length;
+        const firstCss = rules[0] ? rules[0].cssText : '';
+        const lastCss = rules[count - 1] ? rules[count - 1].cssText : '';
+        if (prev && prev.count === count && prev.firstCss === firstCss && prev.lastCss === lastCss) {
+          continue;
+        }
+
+        const candidateLines = [];
+        if (prev && count > prev.count && prev.firstCss === firstCss) {
+          inspectCssRules(rules, candidateLines, prev.count);
+        } else {
+          inspectCssRules(rules, candidateLines, 0);
+        }
+
+        for (let k = 0; k < candidateLines.length; k++) {
+          const line = candidateLines[k];
+          if (!emittedDynamicRules.has(line)) {
+            emittedDynamicRules.add(line);
+            newLines.push(line);
+          }
+        }
+        processedSheets.set(sheet, { count, firstCss, lastCss });
       } catch (_crossOriginErr) {
-        processedSheets.add(sheet);
+        processedSheets.set(sheet, -1);
       }
     }
 
@@ -559,10 +583,31 @@
     }, 60);
   }
 
-  // ---------------- Shadow DOM Desteği ----------------
+  // ---------------- Shadow DOM Support ----------------
+
+  function pruneDisconnectedShadowResources() {
+    activeShadowRoots.forEach((sr) => {
+      if (sr.host && !sr.host.isConnected) {
+        const obs = shadowObservers.get(sr);
+        if (obs) {
+          obs.disconnect();
+          shadowObservers.delete(sr);
+        }
+        activeShadowRoots.delete(sr);
+      }
+    });
+    hookedShadowStyles.forEach((styleEl) => {
+      if (!styleEl.isConnected) {
+        hookedShadowStyles.delete(styleEl);
+      }
+    });
+  }
 
   function hookShadowRoot(sr) {
     if (!sr || hookedShadowRoots.has(sr)) return;
+    if (activeShadowRoots.size >= 40) {
+      pruneDisconnectedShadowResources();
+    }
     hookedShadowRoots.add(sr);
     activeShadowRoots.add(sr);
 
@@ -585,16 +630,16 @@
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['style', 'class', 'data-carbon-theme', 'aria-selected', 'aria-pressed']
+      attributeFilter: ['style', 'class', 'data-carbon-theme', 'aria-selected', 'aria-pressed', 'src']
     });
-    shadowObservers.push(srObserver);
+    shadowObservers.set(sr, srObserver);
 
     for (let i = 0; i < sr.children.length; i++) {
       enqueueSubtree(sr.children[i], false);
     }
   }
 
-  // ---------------- SVG İkon & İllüstrasyon İşleyicisi ----------------
+  // ---------------- SVG Icon & Illustration Scrubber ----------------
 
   function isUiIconSvg(svgEl) {
     const rect = svgEl.getBoundingClientRect();
@@ -778,12 +823,16 @@
 
   const EMPTY_STATE_GRAY_RE = /#(?:f3f3f3|f4f4f4|dcdcdc|bebebe|bdbdbd|bcbcbc|a4a4a4|a1a1a1|a0a0a0|919191|8c8c8c|8b8b8b|6f6f6f|565656|4d4d4d|3d3d3d|353535|282828|171717)\b/gi;
 
-  // data:image/svg+xml illüstrasyonlarındaki sabit beyaz arka plan dikdörtgenini temizler
+  // Strip baked-in light background rects and remap light grays in data:image/svg+xml illustrations
   function scrubDataUriSvgImage(imgEl) {
     if (!imgEl || imgEl.tagName.toLowerCase() !== 'img') return;
     const src = imgEl.getAttribute('src') || '';
-    if (!src.startsWith('data:image/svg+xml') || imgEl.hasAttribute('data-paw-orig-src')) {
-      return;
+    if (!src.startsWith('data:image/svg+xml')) return;
+    if (imgEl.getAttribute('data-paw-processed-src') === src) return;
+
+    if (imgEl.hasAttribute('data-paw-orig-src')) {
+      imgEl.removeAttribute('data-paw-orig-src');
+      imgEl.removeAttribute('data-paw-processed-src');
     }
 
     const commaIdx = src.indexOf(',');
@@ -829,16 +878,24 @@
 
     if (nextSvg === svgText) return;
 
+    let nextSrc = '';
     try {
       const encoded = isBase64 ? btoa(nextSvg) : encodeURIComponent(nextSvg);
-      imgEl.setAttribute('data-paw-orig-src', src);
-      imgEl.setAttribute('src', `${meta},${encoded}`);
+      nextSrc = `${meta},${encoded}`;
     } catch (_encodeErr) {
-      // btoa ASCII dışına denk gelirse orijinal görseli koru
+      // Fall back to UTF-8 URI encoding if btoa fails on non-ASCII characters
+      try {
+        nextSrc = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(nextSvg)}`;
+      } catch (_fallbackErr) {
+        return;
+      }
     }
+    imgEl.setAttribute('data-paw-orig-src', src);
+    imgEl.setAttribute('data-paw-processed-src', nextSrc);
+    imgEl.setAttribute('src', nextSrc);
   }
 
-  // ---------------- Computed-Style DOM Temizleyici ----------------
+  // ---------------- Computed-Style DOM Scrubber ----------------
 
   function scrubElement(el, forceRecheck = false) {
     if (!(el instanceof Element)) return;
@@ -848,7 +905,7 @@
       hookShadowRoot(el.shadowRoot);
     }
 
-    // Carbon alt tema özniteliğini g100 yap
+    // Force nested Carbon theme attribute to g100
     const carbonTheme = el.getAttribute('data-carbon-theme');
     if (carbonTheme === 'white' || carbonTheme === 'g10' || carbonTheme === 'g90') {
       if (!el.hasAttribute('data-paw-orig-carbon-theme')) {
@@ -857,7 +914,7 @@
       el.setAttribute('data-carbon-theme', 'g100');
     }
 
-    // SVG özel işleme
+    // SVG handling
     const tagLower = el.tagName.toLowerCase();
     if (tagLower === 'svg') {
       scrubSvgElement(el);
@@ -962,7 +1019,7 @@
       }
     }
 
-    // Metin rengi kontrolü
+    // Text color inspection
     if (!isPrimaryBtn) {
       const colorRgba = parseColor(computed.color);
       if (isNeutralDark(colorRgba, 115)) {
@@ -973,7 +1030,7 @@
       }
     }
 
-    // Kenar-bazlı görünür kenarlık rengi (tek kenar ayırıcıyı 4 kenar kutuya çevirmez)
+    // Per-side visible border recoloring (never convert single-edge dividers into 4-sided boxes)
     if (!isDimensionOverview && !isEmptyState) {
       const borderSides = [
         [computed.borderTopWidth, computed.borderTopStyle, computed.borderTopColor, 'data-paw-bt'],
@@ -993,7 +1050,7 @@
     }
   }
 
-  // ---------------- Kuyruk ve Zaman Dilimli (Batched) İşleme ----------------
+  // ---------------- Queue & Time-Sliced Processing ----------------
 
   function enqueueElement(el, forceRecheck = false) {
     if (!(el instanceof Element)) return;
@@ -1058,7 +1115,7 @@
     enqueueSubtree(document.body || root, true);
   }
 
-  // ---------------- DOM Geri Yükleme & Gözlemci Yönetimi ----------------
+  // ---------------- DOM Restoration & Observer Management ----------------
 
   function clearHookedAttributes(scopeRoot) {
     const carbonEls = scopeRoot.querySelectorAll('[data-paw-orig-carbon-theme]');
@@ -1094,11 +1151,12 @@
       el.removeAttribute('data-paw-orig-style-stroke');
     }
 
-    const origImgs = scopeRoot.querySelectorAll('[data-paw-orig-src]');
+    const origImgs = scopeRoot.querySelectorAll('[data-paw-orig-src], [data-paw-processed-src]');
     for (let i = 0; i < origImgs.length; i++) {
       const origSrc = origImgs[i].getAttribute('data-paw-orig-src');
       if (origSrc) origImgs[i].setAttribute('src', origSrc);
       origImgs[i].removeAttribute('data-paw-orig-src');
+      origImgs[i].removeAttribute('data-paw-processed-src');
     }
 
     const hooked = scopeRoot.querySelectorAll(
@@ -1133,6 +1191,7 @@
     activeShadowRoots.forEach((sr) => {
       clearHookedAttributes(sr);
     });
+    pruneDisconnectedShadowResources();
     activeShadowRoots.clear();
   }
 
@@ -1144,6 +1203,13 @@
     for (let i = 0; i < mutations.length; i++) {
       const mutation = mutations[i];
       if (mutation.type === 'childList') {
+        if (
+          mutation.target &&
+          mutation.target.tagName === 'STYLE' &&
+          mutation.target.id !== 'paw-dynamic-dark-styles'
+        ) {
+          needSheetScan = true;
+        }
         for (let j = 0; j < mutation.addedNodes.length; j++) {
           const node = mutation.addedNodes[j];
           if (node.nodeType !== Node.ELEMENT_NODE) continue;
@@ -1156,6 +1222,12 @@
               }
             }
             continue;
+          }
+          if (
+            (node.matches && node.matches('.cm-editor, .monaco-editor, [role="dialog"]')) ||
+            (node.querySelector && node.querySelector('.cm-editor, .monaco-editor, [role="dialog"]'))
+          ) {
+            needSheetScan = true;
           }
           if (node.namespaceURI === 'http://www.w3.org/2000/svg') {
             const tLower = node.tagName.toLowerCase();
@@ -1181,6 +1253,13 @@
         if (mutation.target === root && mutation.attributeName === 'class') {
           syncCarbonThemeClass(true);
         } else if (mutation.target instanceof Element) {
+          if (
+            mutation.attributeName === 'src' &&
+            mutation.target.tagName.toLowerCase() === 'img' &&
+            mutation.target.getAttribute('src') === mutation.target.getAttribute('data-paw-processed-src')
+          ) {
+            continue;
+          }
           enqueueElement(mutation.target, true);
         }
       }
@@ -1192,6 +1271,7 @@
   }
 
   function startObserver() {
+    pruneDisconnectedShadowResources();
     if (dynamicStyleEl) dynamicStyleEl.disabled = false;
     hookedShadowStyles.forEach((styleEl) => {
       styleEl.disabled = false;
@@ -1203,7 +1283,7 @@
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['style', 'class', 'data-carbon-theme', 'aria-selected', 'aria-pressed']
+      attributeFilter: ['style', 'class', 'data-carbon-theme', 'aria-selected', 'aria-pressed', 'src']
     });
   }
 
@@ -1212,15 +1292,42 @@
       observer.disconnect();
       observer = null;
     }
-    for (let i = 0; i < shadowObservers.length; i++) {
-      shadowObservers[i].disconnect();
-    }
-    shadowObservers = [];
+    shadowObservers.forEach((srObserver) => srObserver.disconnect());
+    shadowObservers.clear();
     hookedShadowRoots = new WeakSet();
     pendingQueue.clear();
   }
 
-  // ---------------- Ayar Yönetimi & Yaşam Döngüsü ----------------
+  // ---------------- Settings & Lifecycle Management ----------------
+
+  function readCachedSettings() {
+    try {
+      if (typeof localStorage === 'undefined') return null;
+      const raw = localStorage.getItem(STORAGE_CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch (_err) {
+      return null;
+    }
+  }
+
+  function writeCachedSettings(settings) {
+    try {
+      if (typeof localStorage === 'undefined') return;
+      localStorage.setItem(
+        STORAGE_CACHE_KEY,
+        JSON.stringify({
+          enabled: Boolean(settings.enabled),
+          brightness: Number(settings.brightness ?? 100),
+          contrast: Number(settings.contrast ?? 100),
+          warmth: Number(settings.warmth ?? 0)
+        })
+      );
+    } catch (_err) {
+      // Ignore storage access errors in sandboxed iframes
+    }
+  }
 
   function triggerCanvasGridRedraw() {
     if (typeof Event === 'function' && typeof window.dispatchEvent === 'function') {
@@ -1234,6 +1341,7 @@
     const prevEnabled = currentSettings.enabled;
     const prevPalette = currentSettings.palette;
     currentSettings = { ...DEFAULT_SETTINGS, ...settings, mode: 'smart', palette: 'carbon' };
+    writeCachedSettings(currentSettings);
 
     root.setAttribute('data-paw-frame', window.top === window.self ? 'top' : 'sub');
     root.setAttribute('data-paw-dark', currentSettings.enabled ? 'true' : 'false');
@@ -1275,8 +1383,8 @@
     }
   }
 
-  // Sayfa yüklenirken beyaz parlamayı (FOUC) önlemek için anında uygula
-  applySettingsToRoot(DEFAULT_SETTINGS);
+  // Apply synchronous cached state immediately to avoid white/dark flash (FOUC) on load
+  applySettingsToRoot(readCachedSettings() || DEFAULT_SETTINGS);
 
   function loadSettings() {
     if (typeof chrome === 'undefined' || !chrome.storage) return;
@@ -1340,7 +1448,7 @@
     });
   }
 
-  // Gerçek zamanlı hover beyazlama yakalayıcısı
+  // Real-time hover light-flash catcher
   if (typeof document.addEventListener === 'function') {
     document.addEventListener('mouseover', (e) => {
       if (!currentSettings.enabled) return;
