@@ -22,6 +22,9 @@ html[data-paw-dark="true"] {
   --paw-bg-selected: #263449;
   --paw-bg-readonly: #1f2023;
   --paw-bg-field: #262626;
+  --paw-tint-green: #162d22;
+  --paw-tint-yellow: #2f2714;
+  --paw-tint-red: #33191e;
   --paw-border-subtle: #393939;
   --paw-border-strong: #525252;
   --paw-text-primary: #e8e8e8;
@@ -373,6 +376,18 @@ html[data-paw-dark="true"] [data-paw-bg="3"] {
 html[data-paw-dark="true"] [data-paw-bg="active"] {
   background-color: var(--paw-bg-selected) !important;
   color: #ffffff !important;
+}
+
+html[data-paw-dark="true"] [data-paw-bg="tint-green"] {
+  background-color: var(--paw-tint-green) !important;
+}
+
+html[data-paw-dark="true"] [data-paw-bg="tint-yellow"] {
+  background-color: var(--paw-tint-yellow) !important;
+}
+
+html[data-paw-dark="true"] [data-paw-bg="tint-red"] {
+  background-color: var(--paw-tint-red) !important;
 }
 
 html[data-paw-dark="true"] [data-paw-hover-bg="1"] {
@@ -2086,6 +2101,130 @@ html[data-paw-dark="true"] .flexlayout__splitter_drag {
 html[data-paw-dark="true"] .flexlayout__border {
   background-color: var(--paw-bg-surface) !important;
   border-color: var(--paw-border-subtle) !important;
+}
+
+/* 12h. PAW Excel Reports (TM1Web Websheets, Dojo/Dijit Sheet Tabs & Scrollbars) */
+/* Only set inherited link tone on wildcard websheet wrappers — never paint opaque backgrounds
+   on arbitrary [class*="tm1web"]/[class*="websheet"] nodes (which include transparent scroll/freeze overlays). */
+html[data-paw-dark="true"] [class*="tm1web"],
+html[data-paw-dark="true"] [class*="websheet"],
+html[data-paw-dark="true"] [class*="Websheet"],
+html[data-paw-dark="true"] body.claro {
+  --paw-link: #91bcff;
+}
+
+html[data-paw-dark="true"] body.claro,
+html[data-paw-dark="true"] .claro .dijitBorderContainer,
+html[data-paw-dark="true"] .claro .dijitTabContainer,
+html[data-paw-dark="true"] .claro .dijitTabPaneWrapper {
+  background-color: var(--paw-bg-base) !important;
+  color: var(--paw-text-primary) !important;
+  border-color: var(--paw-border-subtle) !important;
+}
+
+/* Clearer subtotal / alternating row contrast inside Excel Websheet tables */
+html[data-paw-dark="true"] [class*="tm1web"] [data-paw-bg="2"],
+html[data-paw-dark="true"] [class*="websheet"] [data-paw-bg="2"],
+html[data-paw-dark="true"] [class*="Websheet"] [data-paw-bg="2"],
+html[data-paw-dark="true"] body.claro [data-paw-bg="2"] {
+  background-color: #20242c !important;
+}
+
+html[data-paw-dark="true"] [class*="tm1web"] [data-paw-bg="3"],
+html[data-paw-dark="true"] [class*="websheet"] [data-paw-bg="3"],
+html[data-paw-dark="true"] [class*="Websheet"] [data-paw-bg="3"],
+html[data-paw-dark="true"] body.claro [data-paw-bg="3"] {
+  background-color: #2a2f3a !important;
+}
+
+/* Clear light Dojo/Dijit/TM1Web gradients on bottom sheet tabs (e.g. PL / COST) */
+html[data-paw-dark="true"] .dijitTabContainerBottom-tabs,
+html[data-paw-dark="true"] .dijitTabContainerTop-tabs,
+html[data-paw-dark="true"] .dijitTabListContainer-bottom,
+html[data-paw-dark="true"] .dijitTabListContainer-top,
+html[data-paw-dark="true"] .dijitTabListWrapper,
+html[data-paw-dark="true"] .dijitTabStripIcon,
+html[data-paw-dark="true"] .dijitTabController,
+html[data-paw-dark="true"] .tm1webSheetTabs {
+  background-image: none !important;
+  background-color: var(--paw-bg-surface) !important;
+  border-color: var(--paw-border-subtle) !important;
+  color: var(--paw-text-secondary) !important;
+}
+
+html[data-paw-dark="true"] .dijitTab,
+html[data-paw-dark="true"] .claro .dijitTab,
+html[data-paw-dark="true"] .dijitTabInnerDiv,
+html[data-paw-dark="true"] .dijitTabContent,
+html[data-paw-dark="true"] .tm1webSheetTab {
+  background-image: none !important;
+  background-color: var(--paw-bg-layer) !important;
+  color: var(--paw-text-secondary) !important;
+  border-color: var(--paw-border-subtle) !important;
+  box-shadow: none !important;
+}
+
+html[data-paw-dark="true"] .dijitTab:hover,
+html[data-paw-dark="true"] .claro .dijitTabHover,
+html[data-paw-dark="true"] .tm1webSheetTab:hover {
+  background-image: none !important;
+  background-color: var(--paw-bg-hover) !important;
+  color: #ffffff !important;
+}
+
+html[data-paw-dark="true"] .dijitTabChecked,
+html[data-paw-dark="true"] .claro .dijitTabChecked,
+html[data-paw-dark="true"] .dijitTabChecked .dijitTabInnerDiv,
+html[data-paw-dark="true"] .dijitTabChecked .dijitTabContent,
+html[data-paw-dark="true"] .tm1webSheetTab.selected,
+html[data-paw-dark="true"] .tm1webSheetTab[aria-selected="true"] {
+  background-image: none !important;
+  background-color: var(--paw-bg-elevated) !important;
+  color: #ffffff !important;
+  border-color: var(--paw-border-strong) !important;
+  border-bottom-color: var(--paw-accent) !important;
+}
+
+html[data-paw-dark="true"] .claro .dijitToolbar,
+html[data-paw-dark="true"] .claro .dijitSplitter,
+html[data-paw-dark="true"] .claro .dijitGutter {
+  background-image: none !important;
+  background-color: var(--paw-bg-surface) !important;
+  border-color: var(--paw-border-subtle) !important;
+  color: var(--paw-text-primary) !important;
+}
+
+/* Scoped dark scrollbars for TM1Web / Dojo Websheets (without !important width/height) */
+html[data-paw-dark="true"] [class*="tm1web"] ::-webkit-scrollbar,
+html[data-paw-dark="true"] [class*="websheet"] ::-webkit-scrollbar,
+html[data-paw-dark="true"] body.claro ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html[data-paw-dark="true"] [class*="tm1web"] ::-webkit-scrollbar-track,
+html[data-paw-dark="true"] [class*="websheet"] ::-webkit-scrollbar-track,
+html[data-paw-dark="true"] body.claro ::-webkit-scrollbar-track {
+  background: var(--paw-bg-surface);
+}
+
+html[data-paw-dark="true"] [class*="tm1web"] ::-webkit-scrollbar-thumb,
+html[data-paw-dark="true"] [class*="websheet"] ::-webkit-scrollbar-thumb,
+html[data-paw-dark="true"] body.claro ::-webkit-scrollbar-thumb {
+  background: var(--paw-border-subtle);
+  border-radius: 5px;
+}
+
+html[data-paw-dark="true"] [class*="tm1web"] ::-webkit-scrollbar-thumb:hover,
+html[data-paw-dark="true"] [class*="websheet"] ::-webkit-scrollbar-thumb:hover,
+html[data-paw-dark="true"] body.claro ::-webkit-scrollbar-thumb:hover {
+  background: var(--paw-border-strong);
+}
+
+html[data-paw-dark="true"] [class*="tm1web"] ::-webkit-scrollbar-corner,
+html[data-paw-dark="true"] [class*="websheet"] ::-webkit-scrollbar-corner,
+html[data-paw-dark="true"] body.claro ::-webkit-scrollbar-corner {
+  background: var(--paw-bg-surface);
 }
 
 @media print {

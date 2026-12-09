@@ -55,21 +55,23 @@
 
   const CANVAS_PALETTES = {
     carbon: {
-      writableBg: '#141517',
-      readonlyBg: '#202226',
-      headerBg: '#282a2f',
-      border: '#30333a',
-      headerBorder: '#42464f',
-      selectedBg: '#1f3b68',
-      greenBg: '#162b21',
-      yellowBg: '#2d2615',
-      redBg: '#30191d',
-      headerText: '#dce0e6',
-      boldHeaderText: '#e6e9ef',
-      cLevelBoldText: '#b8c0cc',
-      writableText: '#e4e8ee',
-      readonlyText: '#88909c',
-      iconStroke: '#cfd4dc'
+      writableBg: '#0e1116',
+      readonlyBg: '#232730',
+      cLevelBg: '#2c313b',
+      headerBg: '#323844',
+      border: '#2c323d',
+      headerBorder: '#4c5464',
+      selectedBg: '#1d3f73',
+      greenBg: '#162d22',
+      yellowBg: '#2f2714',
+      redBg: '#33191e',
+      headerText: '#ced6e2',
+      boldHeaderText: '#ffffff',
+      cLevelBoldText: '#e8ecf2',
+      writableText: '#78b7ff',
+      readonlyText: '#8a94a3',
+      selectedText: '#ffffff',
+      iconStroke: '#d6dce6'
     }
   };
 
@@ -285,7 +287,7 @@
 
     // Selected / highlighted blue cell
     if (b > r + 10 && min >= 180) {
-      return { color: colorWithAlpha(pal.selectedBg, a), regionType: null };
+      return { color: colorWithAlpha(pal.selectedBg, a), regionType: 'selected' };
     }
 
     // Conditional green data-entry / hold / spreading cell
@@ -308,9 +310,13 @@
       if (min >= 250) {
         return { color: colorWithAlpha(pal.writableBg, a), regionType: 'writable' };
       }
-      // Read-only / locked / C-level shaded cell (#EBEBEB..#F5F5F5 or #DCDCDC)
-      if ((min >= 233 && max <= 249) || (min >= 215 && max <= 222)) {
+      // Read-only / locked / rule N-level cell (#EBEBEB..#F5F5F5)
+      if (min >= 233 && max <= 249) {
         return { color: colorWithAlpha(pal.readonlyBg, a), regionType: 'readonly' };
+      }
+      // Consolidated C-level shaded cell (#DCDCDC)
+      if (min >= 215 && max <= 222) {
+        return { color: colorWithAlpha(pal.cLevelBg, a), regionType: 'clevel' };
       }
       // Row / column headers (#E0E0E0)
       if (min >= 223 && max <= 232) {
@@ -510,16 +516,14 @@
     const pal = getActivePalette();
     const isBold = BOLD_FONT_RE.test(origFont);
     const regionType = findRegionType(this, x, y);
-    const isHeaderCell = max <= 45 || regionType === 'header';
+    const isHeaderCell = regionType === 'header' || (regionType === null && max <= 45);
 
     try {
-      if (isHeaderCell) {
-        if (isBold) {
-          this.fillStyle = pal.boldHeaderText;
-        } else {
-          this.fillStyle = regionType === 'readonly' ? pal.cLevelBoldText : pal.headerText;
-        }
-      } else if (isBold) {
+      if (regionType === 'selected') {
+        this.fillStyle = pal.selectedText;
+      } else if (isHeaderCell) {
+        this.fillStyle = isBold ? pal.boldHeaderText : pal.headerText;
+      } else if (isBold || regionType === 'clevel') {
         this.fillStyle = pal.cLevelBoldText;
       } else {
         this.fillStyle = regionType === 'readonly' ? pal.readonlyText : pal.writableText;

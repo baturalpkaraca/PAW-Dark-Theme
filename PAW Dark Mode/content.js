@@ -79,6 +79,9 @@
   let dynamicStyleEl = null;
   const dynamicCssBuffer = [];
   let lastHoverTarget = null;
+  let isWheelScrolling = false;
+  let wheelScrollTimer = null;
+  const STYLE_COLOR_RE = /(?:color|background|border|fill|stroke)/i;
 
   const STORAGE_CACHE_KEY = '__paw_dark_cache_v1';
   const pendingQueue = new Map(); // Element -> boolean (forceRecheck)
@@ -256,7 +259,19 @@
   function isLightBlueTint(rgba) {
     if (!rgba || rgba[3] < 0.05) return false;
     const min = Math.min(rgba[0], rgba[1], rgba[2]);
-    return rgba[2] > rgba[0] + 15 && min >= 190;
+    return rgba[2] > rgba[0] + 15 && min >= 170;
+  }
+
+  function getPastelTintType(rgba) {
+    if (!rgba || rgba[3] < 0.05) return null;
+    const [r, g, b] = rgba;
+    const min = Math.min(r, g, b);
+    const max = Math.max(r, g, b);
+    if (min < 165 || max < 210 || max - min <= 14) return null;
+    if (g > r + 6 && g >= b && min >= 175) return 'tint-green';
+    if (r >= 220 && g >= 200 && r - b >= 20 && g - b >= 15 && Math.abs(r - g) <= 40) return 'tint-yellow';
+    if (r >= 215 && r - g >= 16 && r - b >= 14) return 'tint-red';
+    return null;
   }
 
   function isNeutralDark(rgba, maxThreshold = 115) {
@@ -268,7 +283,9 @@
 
   function isDarkBlue(rgba) {
     if (!rgba || rgba[3] < 0.25) return false;
-    return rgba[2] > rgba[0] + 40 && rgba[2] > 100 && rgba[0] < 40;
+    const [r, g, b] = rgba;
+    const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    return b > r + 35 && b >= 80 && r <= 80 && lum < 125;
   }
 
   // Map CodeMirror 6 light syntax colors to VS Code Dark+ tones
@@ -412,8 +429,11 @@
         const isHoverRule = /:(?:hover|focus|active)/i.test(rule.selectorText);
         const bgRgba = (!isProtectedComponentRule && !isTreeItemChildRule) ? parseCssColorValue(bgStr) : null;
         if (bgRgba && !isTransparent(bgRgba)) {
+          const pastelTint = getPastelTintType(bgRgba);
           if (isLightBlueTint(bgRgba)) {
             decls.push('background-color: var(--paw-bg-selected) !important;');
+          } else if (pastelTint) {
+            decls.push(`background-color: var(--paw-${pastelTint}) !important;`);
           } else if (isNeutralLight(bgRgba, isHoverRule ? 165 : 195)) {
             const minRgb = Math.min(bgRgba[0], bgRgba[1], bgRgba[2]);
             const looksSelected = /(?:active|selected|aria-selected|aria-pressed|--current)/i.test(rule.selectorText);
@@ -447,7 +467,7 @@
                 : 'color: var(--paw-text-secondary) !important;'
             );
           } else if (isDarkBlue(colorRgba)) {
-            decls.push('color: var(--paw-accent) !important;');
+            decls.push('color: var(--paw-link) !important;');
           }
         }
 
@@ -630,6 +650,7 @@
       childList: true,
       subtree: true,
       attributes: true,
+      attributeOldValue: true,
       attributeFilter: ['style', 'class', 'data-carbon-theme', 'aria-selected', 'aria-pressed', 'src']
     });
     shadowObservers.set(sr, srObserver);
@@ -986,12 +1007,15 @@
       }
     } else {
       const bgRgba = parseColor(computed.backgroundColor);
+      const pastelTint = getPastelTintType(bgRgba);
       if (isTransparent(bgRgba)) {
         if (el.hasAttribute('data-paw-bg')) {
           el.removeAttribute('data-paw-bg');
         }
       } else if (isLightBlueTint(bgRgba)) {
         el.setAttribute('data-paw-bg', 'active');
+      } else if (pastelTint) {
+        el.setAttribute('data-paw-bg', pastelTint);
       } else if (isNeutralLight(bgRgba, 195)) {
         const minRgb = Math.min(bgRgba[0], bgRgba[1], bgRgba[2]);
         const rect = el.getBoundingClientRect();
@@ -1253,6 +1277,13 @@
         if (mutation.target === root && mutation.attributeName === 'class') {
           syncCarbonThemeClass(true);
         } else if (mutation.target instanceof Element) {
+          if (mutation.attributeName === 'style') {
+            const nextStyle = mutation.target.getAttribute('style') || '';
+            const prevStyle = mutation.oldValue || '';
+            if (!STYLE_COLOR_RE.test(nextStyle) && !STYLE_COLOR_RE.test(prevStyle)) {
+              continue;
+            }
+          }
           if (
             mutation.attributeName === 'src' &&
             mutation.target.tagName.toLowerCase() === 'img' &&
@@ -1283,6 +1314,7 @@
       childList: true,
       subtree: true,
       attributes: true,
+      attributeOldValue: true,
       attributeFilter: ['style', 'class', 'data-carbon-theme', 'aria-selected', 'aria-pressed', 'src']
     });
   }
@@ -1448,10 +1480,19 @@
     });
   }
 
-  // Real-time hover light-flash catcher
+  // Real-time hover light-flash catcher (paused during active wheel scrolling to prevent reflow thrashing)
   if (typeof document.addEventListener === 'function') {
+    document.addEventListener('wheel', () => {
+      isWheelScrolling = true;
+      if (wheelScrollTimer) clearTimeout(wheelScrollTimer);
+      wheelScrollTimer = setTimeout(() => {
+        isWheelScrolling = false;
+        wheelScrollTimer = null;
+      }, 160);
+    }, { passive: true, capture: true });
+
     document.addEventListener('mouseover', (e) => {
-      if (!currentSettings.enabled) return;
+      if (!currentSettings.enabled || isWheelScrolling) return;
       const target = e.target;
       if (!(target instanceof Element) || target === lastHoverTarget) return;
       lastHoverTarget = target;
